@@ -31,7 +31,21 @@ services:
       - key: ALLOWED_ORIGINS
         value: https://rpsit-connect.vercel.app
       - key: EMAIL_ENABLED
-        value: "false"
+        sync: false
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_USE_TLS
+        sync: false
 
 databases:
   - name: rpsit-connect-db

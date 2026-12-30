@@ -7,6 +7,7 @@ import time
 from app.core.config import get_settings
 from app.db.session import get_session_factory
 from app.services.duty_alerts import process_overdue_duty_reminders
+from app.services.notifications import process_pending_notification_queue
 
 logger = logging.getLogger("rpsit_connect.duty_alert_worker")
 
@@ -42,6 +43,7 @@ class DutyAlertBackgroundWorker:
             db = get_session_factory()()
             try:
                 count = process_overdue_duty_reminders(db)
+                process_pending_notification_queue(db)
                 db.commit()
                 return count
             except Exception:

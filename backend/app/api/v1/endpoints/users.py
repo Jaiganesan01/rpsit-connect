@@ -609,6 +609,22 @@ def update_user_status(
     target.is_active = body.is_active
     if body.is_active:
         target.is_email_verified = True
+        settings = get_settings()
+        login_url = f"{settings.frontend_url.rstrip('/')}/login"
+        get_email_provider().send(
+            to_email=target.email,
+            subject="RPSIT CONNECT - Your Account Has Been Approved",
+            body=(
+                f"Hello {target.full_name},\n\n"
+                f"Your RPSIT CONNECT account ({target.institutional_id or target.email}) has been approved and activated.\n\n"
+                f"You can now sign in at:\n{login_url}\n"
+            ),
+            html_body=(
+                f"<p>Hello <strong>{html.escape(target.full_name)}</strong>,</p>"
+                f"<p>Your <strong>RPSIT CONNECT</strong> account (<code>{html.escape(target.institutional_id or target.email)}</code>) has been approved and activated.</p>"
+                f"<p><a href=\"{html.escape(login_url)}\">Sign In to RPSIT CONNECT</a></p>"
+            ),
+        )
 
     record_audit_log(
         db,
@@ -698,7 +714,27 @@ def initiate_temp_password_reset(
             message="Non-Principal administrators cannot reset the Principal account password.",
         )
 
+    settings = get_settings()
+    raw_temp_pwd = "".join(secrets.choice("0123456789") for _ in range(8))
+    target.password_hash = hash_password(raw_temp_pwd)
     target.must_change_password = True
+    login_url = f"{settings.frontend_url.rstrip('/')}/login"
+    delivery = get_email_provider().send(
+        to_email=target.email,
+        subject="RPSIT CONNECT - Temporary Password Reset",
+        body=(
+            f"Hello {target.full_name},\n\n"
+            f"An administrator has issued a temporary password for your RPSIT CONNECT account.\n\n"
+            f"Temporary Password: {raw_temp_pwd}\n"
+            f"Sign in here and set a new password: {login_url}\n"
+        ),
+        html_body=(
+            f"<p>Hello <strong>{html.escape(target.full_name)}</strong>,</p>"
+            f"<p>An administrator has issued a temporary password for your <strong>RPSIT CONNECT</strong> account.</p>"
+            f"<p><strong>Temporary Password:</strong> <code>{html.escape(raw_temp_pwd)}</code></p>"
+            f"<p><a href=\"{html.escape(login_url)}\">Sign In &amp; Set New Password</a></p>"
+        ),
+    )
     record_audit_log(
         db,
         action="user.password_reset.initiated",
@@ -707,11 +743,11 @@ def initiate_temp_password_reset(
         actor_id=ctx.user.id,
         actor_name=ctx.user.full_name,
         actor_role=ctx.primary_role,
-        summary="Flagged account for mandatory password change on next login.",
+        summary=f"Issued temporary password reset (email delivery: {delivery.status}).",
         request_id=get_request_id(request),
     )
     db.commit()
-    return ok({"initiated": True}, get_request_id(request))
+    return ok({"initiated": True, "email_delivery_status": delivery.status}, get_request_id(request))
 
 
 # --- Roles & Permissions ---
