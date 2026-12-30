@@ -53,6 +53,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "X-CSRF-Token", "X-Request-ID"],
+        expose_headers=["X-CSRF-Token", "X-Request-ID"],
     )
     if settings.app_env in {"staging", "production"} and "*" not in settings.trusted_hosts_list:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts_list)

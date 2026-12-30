@@ -385,6 +385,7 @@ def login(
         csrf_token=csrf_token,
         remember_me=body.remember_me,
     )
+    response.headers["X-CSRF-Token"] = csrf_token
 
     resp_status = "password_change_required" if user.must_change_password else "authenticated"
     return ok({"status": resp_status, "user": _serialize_auth_user(ctx)}, req_id)
@@ -471,6 +472,7 @@ def refresh_session(
         refresh_token=new_refresh,
         csrf_token=csrf_token,
     )
+    response.headers["X-CSRF-Token"] = csrf_token
     return ok({"refreshed": True}, req_id)
 
 
@@ -529,8 +531,12 @@ def logout_all(
 @router.get("/me")
 def me(
     request: Request,
+    response: Response,
     ctx: AuthenticatedContext = Depends(get_current_auth_allow_pwd_change),
 ) -> dict:
+    csrf_cookie = request.cookies.get(CSRF_COOKIE_NAME)
+    if csrf_cookie:
+        response.headers["X-CSRF-Token"] = csrf_cookie
     return ok(_serialize_auth_user(ctx), get_request_id(request))
 
 

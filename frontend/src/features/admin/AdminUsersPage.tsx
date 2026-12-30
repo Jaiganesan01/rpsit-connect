@@ -165,7 +165,13 @@ export function AdminUsersPage() {
                 void adminApi
                   .initiatePasswordReset(row.id)
                   .then(() => addToast({ title: 'Password reset initiated', variant: 'info' }))
-                  .catch(() => addToast({ title: 'Reset failed', variant: 'error' }));
+                  .catch((err) =>
+                    addToast({
+                      title: 'Reset failed',
+                      description: err instanceof ApiError ? err.message : 'Please try again.',
+                      variant: 'error',
+                    }),
+                  );
               }}
             >
               Reset
@@ -175,10 +181,24 @@ export function AdminUsersPage() {
               size="sm"
               disabled={isProtectedPrincipal}
               onClick={() => {
+                const nextActive = row.account_status !== 'active';
                 void adminApi
-                  .updateUserStatus(row.id, row.account_status !== 'active')
-                  .then(() => setReloadKey((k) => k + 1))
-                  .catch(() => addToast({ title: 'Status change failed', variant: 'error' }));
+                  .updateUserStatus(row.id, nextActive)
+                  .then(() => {
+                    addToast({
+                      title: nextActive ? 'Account enabled' : 'Account disabled',
+                      description: `${row.full_name} is now ${nextActive ? 'active' : 'inactive'}.`,
+                      variant: 'success',
+                    });
+                    setReloadKey((k) => k + 1);
+                  })
+                  .catch((err) =>
+                    addToast({
+                      title: 'Status change failed',
+                      description: err instanceof ApiError ? err.message : 'Please try again.',
+                      variant: 'error',
+                    }),
+                  );
               }}
             >
               {row.account_status === 'active' ? 'Disable' : 'Enable'}

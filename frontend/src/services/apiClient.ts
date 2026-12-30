@@ -58,6 +58,32 @@ function readCookie(name: string): string | null {
   return null;
 }
 
+function getCsrfToken(): string | null {
+  const fromCookie = readCookie(CSRF_COOKIE_NAME);
+  if (fromCookie) return fromCookie;
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage.getItem(CSRF_COOKIE_NAME) : null;
+  } catch {
+    return null;
+  }
+}
+
+function syncCsrfFromResponse(response: Response, path: string): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (path.startsWith('/auth/logout') || response.status === 401) {
+      window.sessionStorage.removeItem(CSRF_COOKIE_NAME);
+      return;
+    }
+    const headerToken = response.headers.get('X-CSRF-Token');
+    if (headerToken) {
+      window.sessionStorage.setItem(CSRF_COOKIE_NAME, headerToken);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser contexts
+  }
+}
+
 export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -97,7 +123,7 @@ export async function apiRequest<T>(
   }
 
   if (STATE_CHANGING_METHODS.has(method)) {
-    const csrfToken = readCookie(CSRF_COOKIE_NAME);
+    const csrfToken = getCsrfToken();
     if (csrfToken) {
       headers['X-CSRF-Token'] = csrfToken;
     }
@@ -120,6 +146,7 @@ export async function apiRequest<T>(
     });
   }
 
+  syncCsrfFromResponse(response, path);
   const requestId = response.headers.get('X-Request-ID') ?? undefined;
   const contentType = response.headers.get('content-type') ?? '';
   const isJson = contentType.includes('application/json');
@@ -188,7 +215,7 @@ export async function apiUpload<T>(
     Accept: 'application/json',
   };
 
-  const csrfToken = readCookie(CSRF_COOKIE_NAME);
+  const csrfToken = getCsrfToken();
   if (csrfToken) {
     headers['X-CSRF-Token'] = csrfToken;
   }
@@ -210,6 +237,7 @@ export async function apiUpload<T>(
     });
   }
 
+  syncCsrfFromResponse(response, path);
   const requestId = response.headers.get('X-Request-ID') ?? undefined;
   const contentType = response.headers.get('content-type') ?? '';
   const isJson = contentType.includes('application/json');
