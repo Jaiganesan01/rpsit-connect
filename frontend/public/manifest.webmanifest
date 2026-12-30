@@ -1,0 +1,33 @@
+{
+  "name": "RPSIT CONNECT",
+  "short_name": "RPSIT Connect",
+  "description": "One Campus. One Platform. Faster Solutions. Smart campus complaint, maintenance, and service management platform for R P Sarathy Institute of Technology.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#172B78",
+  "background_color": "#F5F7FC",
+  "lang": "en",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

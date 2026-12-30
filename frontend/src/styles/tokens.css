@@ -1,0 +1,186 @@
+/* ==========================================================================
+ * RPSIT CONNECT — Centralized Design Tokens (Single Source of Truth)
+ * Tagline: One Campus. One Platform. Faster Solutions.
+ *
+ * Light mode uses the confirmed RPSIT CONNECT enterprise palette.
+ * Dark mode adapts surfaces and foreground pairs while preserving WCAG 2.2 AA
+ * contrast targets. Do not duplicate raw hex values inside components.
+ * ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Brand & Primary (Logo-Based Identity) */
+  --color-navy: #172b78;
+  --color-navy-hover: #25256b;
+  --color-navy-subtle: #eaeffd;
+  --color-navy-foreground: #ffffff;
+
+  --color-primary: #172b78;
+  --color-primary-hover: #25256b;
+  --color-primary-active: #1c1d59;
+  --color-primary-subtle: #eaeffd;
+  --color-primary-foreground: #ffffff;
+
+  /* Status Brand Tokens (Logo Green & Red) */
+  --color-success: #08a85a;
+  --color-success-hover: #078d4c;
+  --color-success-subtle: #e7f8ef;
+  --color-success-border: #a7e4c5;
+  --color-success-text: #066d3b; /* AA contrast on white/subtle */
+
+  --color-warning: #e8a33b;
+  --color-warning-hover: #cf8c26;
+  --color-warning-subtle: #fdf5e7;
+  --color-warning-border: #f3d6a2;
+  --color-warning-text: #8c5206; /* AA contrast on white/subtle */
+
+  --color-danger: #ed1c24;
+  --color-danger-hover: #cc161d;
+  --color-danger-subtle: #fdecec;
+  --color-danger-border: #f7b8bb;
+  --color-danger-text: #b31218; /* AA contrast on white/subtle */
+
+  --color-info: #172b78;
+  --color-info-subtle: #eaeffd;
+  --color-info-border: #c5d1f8;
+  --color-info-text: #172b78;
+
+  /* Neutral Surfaces & Text */
+  --color-background: #f5f7fc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f5f7fc;
+  --color-surface-hover: #eaeffd;
+  --color-surface-selected: #eaeffd;
+
+  --color-text-primary: #252b3a;
+  --color-text-secondary: #68738a;
+  --color-text-muted: #68738a;
+  --color-text-inverse: #ffffff;
+
+  --color-border: #dce2ef;
+  --color-border-strong: #c4cde0;
+  --color-border-subtle: #e9edf7;
+
+  /* Interactive States */
+  --color-focus-ring: #172b78;
+  --color-disabled-bg: #eef2f9;
+  --color-disabled-text: #94a0b8;
+  --color-disabled-border: #dce2ef;
+
+  /* Sidebar Surface (Primary Navy Blue) */
+  --color-sidebar-bg: #172b78;
+  --color-sidebar-border: rgba(255, 255, 255, 0.14);
+  --color-sidebar-text: #e6ecfb;
+  --color-sidebar-text-muted: #b7c4e6;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --color-sidebar-active-bg: #25256b;
+  --color-sidebar-active-text: #ffffff;
+
+  /* Overlay & Elevation */
+  --color-backdrop: rgba(15, 23, 42, 0.5);
+  --shadow-xs: 0 1px 2px rgba(20, 43, 69, 0.04);
+  --shadow-sm: 0 1px 3px rgba(20, 43, 69, 0.07), 0 1px 2px rgba(20, 43, 69, 0.04);
+  --shadow-md: 0 4px 12px rgba(20, 43, 69, 0.09);
+  --shadow-lg: 0 12px 28px rgba(20, 43, 69, 0.14);
+
+  /* Typography */
+  --font-sans: 'Inter', 'Noto Sans Tamil', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', Menlo, Consolas, monospace;
+
+  /* Radius Scale */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 64px;
+  --content-max-width: 1440px;
+
+  /* Motion (Subtle & functional only) */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Brand & Primary */
+  --color-navy: #1c3a5c;
+  --color-navy-hover: #254a73;
+  --color-navy-subtle: #162a42;
+  --color-navy-foreground: #f8fafc;
+
+  --color-primary: #3b93d9;
+  --color-primary-hover: #53a2e0;
+  --color-primary-active: #2e81c4;
+  --color-primary-subtle: rgba(59, 147, 217, 0.15);
+  --color-primary-foreground: #071320;
+
+  /* Status Tokens (dark-adjusted contrast) */
+  --color-success: #22b87a;
+  --color-success-hover: #31c98a;
+  --color-success-subtle: rgba(34, 184, 122, 0.14);
+  --color-success-border: rgba(34, 184, 122, 0.35);
+  --color-success-text: #5ee0a7;
+
+  --color-warning: #ebb04d;
+  --color-warning-hover: #f2be66;
+  --color-warning-subtle: rgba(235, 176, 77, 0.14);
+  --color-warning-border: rgba(235, 176, 77, 0.35);
+  --color-warning-text: #f7ca74;
+
+  --color-danger: #e46363;
+  --color-danger-hover: #ec7878;
+  --color-danger-subtle: rgba(228, 99, 99, 0.15);
+  --color-danger-border: rgba(228, 99, 99, 0.38);
+  --color-danger-text: #f59a9a;
+
+  --color-info: #4aa1e4;
+  --color-info-subtle: rgba(74, 161, 228, 0.15);
+  --color-info-border: rgba(74, 161, 228, 0.35);
+  --color-info-text: #86c5f2;
+
+  /* Neutral Surfaces & Text */
+  --color-background: #0b1522;
+  --color-surface: #112033;
+  --color-surface-subtle: #15263c;
+  --color-surface-hover: #1b304b;
+  --color-surface-selected: rgba(59, 147, 217, 0.18);
+
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #a3b3c6;
+  --color-text-muted: #8fa1b7;
+  --color-text-inverse: #0b1522;
+
+  --color-border: #22364f;
+  --color-border-strong: #324d6e;
+  --color-border-subtle: #1a2c42;
+
+  /* Interactive States */
+  --color-focus-ring: #53a2e0;
+  --color-disabled-bg: #17273b;
+  --color-disabled-text: #64748b;
+  --color-disabled-border: #22364f;
+
+  /* Sidebar Surface */
+  --color-sidebar-bg: #08101a;
+  --color-sidebar-border: #1b2c40;
+  --color-sidebar-text: #dce6f2;
+  --color-sidebar-text-muted: #8ea3bd;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --color-sidebar-active-bg: #2878b9;
+  --color-sidebar-active-text: #ffffff;
+
+  /* Overlay & Elevation */
+  --color-backdrop: rgba(2, 6, 14, 0.72);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+}

@@ -1,0 +1,74 @@
+{
+  "brand": {
+    "name": "RPSIT CONNECT",
+    "tagline": "One Campus. One Platform. Faster Solutions."
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "search": "Search...",
+    "clearSearch": "Clear search",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "noNotifications": "No notifications yet",
+    "noNotificationsDesc": "Updates about your tickets and campus notices will appear here.",
+    "markAllRead": "Mark all as read",
+    "toggleTheme": "Switch color theme",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "systemMode": "System theme",
+    "language": "Language",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
+  },
+  "nav": {
+    "section": {
+      "operations": "Operations",
+      "administration": "Administration"
+    },
+    "dashboard": "Dashboard",
+    "createComplaint": "Create Complaint",
+    "myComplaints": "My Complaints",
+    "createRequest": "Create Request",
+    "myRequests": "My Requests",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "assignedTickets": "Assigned Tickets",
+    "inProgress": "In Progress",
+    "completedTickets": "Completed Tickets",
+    "departmentTickets": "Department Tickets",
+    "assignments": "Assignments",
+    "teamOverview": "Team Overview",
+    "reports": "Reports",
+    "allTickets": "All Tickets",
+    "departments": "Departments",
+    "usersStaff": "Users & Staff",
+    "categories": "Categories",
+    "locations": "Locations",
+    "slaManagement": "SLA Management",
+    "reportsAnalytics": "Reports & Analytics",
+    "auditLogs": "Audit Logs",
+    "settings": "Settings"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "ai_classified": "AI Classified",
+    "pending_assignment": "Pending Assignment",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "verified_closed": "Verified / Closed",
+    "reopened": "Reopened",
+    "rejected": "Rejected"
+  },
+  "priority": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  }
+}

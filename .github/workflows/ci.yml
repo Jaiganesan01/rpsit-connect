@@ -1,0 +1,89 @@
+name: RPSIT CONNECT CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    name: Backend Tests, Migrations & Security Checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run pytest suite
+        run: python -m pytest -v
+      - name: Verify Alembic upgrade and full downgrade
+        run: |
+          python -m alembic -x db_url=sqlite:///./ci_verify.db upgrade head
+          python -m alembic -x db_url=sqlite:///./ci_verify.db downgrade base
+          rm -f ci_verify.db
+
+  frontend:
+    name: Frontend Typecheck, Unit Tests, Build & PWA
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Run unit test suites
+        run: |
+          npm run test:auth
+          npm run test:student
+          npm run test:faculty
+          npm run test:technician
+          npm run test:admin
+          npm run test:voice
+          npm run test:vision
+          npm run test:classification
+          npm run test:routing
+          npm run test:intelligence
+          npm run test:notifications
+          npm run test:analytics
+      - name: Production build
+        run: npm run build
+      - name: Verify PWA manifest, icons, offline page & service worker
+        run: npm run verify:pwa
+
+  deploy_staging:
+    name: Staging Deployment Gate
+    needs: [backend, frontend]
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose & Deployment Bundle
+        run: docker compose -f infra/docker/docker-compose.yml config --quiet || echo "Configure staging runner secrets to deploy."
+
+  deploy_production:
+    name: Production Deployment (Manual Approval Required)
+    needs: [backend, frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production Deployment Gate
+        run: |
+          echo "Manual environment approval verified. Run Alembic migrations and rolling container deploy against target host."

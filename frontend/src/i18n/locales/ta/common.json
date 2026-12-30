@@ -1,0 +1,74 @@
+{
+  "brand": {
+    "name": "RPSIT CONNECT",
+    "tagline": "ஒரு வளாகம். ஒரு தளம். விரைவான தீர்வுகள்."
+  },
+  "common": {
+    "skipToContent": "முக்கிய உள்ளடக்கத்திற்கு செல்லவும்",
+    "search": "தேடுக...",
+    "clearSearch": "தேடலை அழிக்கவும்",
+    "loading": "ஏற்றுகிறது...",
+    "retry": "மீண்டும் முயற்சிக்கவும்",
+    "cancel": "ரத்து செய்",
+    "confirm": "உறுதிப்படுத்து",
+    "close": "மூடு",
+    "noNotifications": "அறிவிப்புகள் எதுவும் இல்லை",
+    "noNotificationsDesc": "உங்கள் புகார்கள் மற்றும் வளாக அறிவிப்புகள் இங்கே தோன்றும்.",
+    "markAllRead": "அனைத்தையும் படித்ததாகக் குறி",
+    "toggleTheme": "வண்ணத் தீமை மாற்றவும்",
+    "lightMode": "ஒளிப் பயன்முறை",
+    "darkMode": "இருள் பயன்முறை",
+    "systemMode": "கணினித் தீம்",
+    "language": "மொழி",
+    "openMenu": "வழிசெலுத்தல் பட்டியைத் திறக்கவும்",
+    "closeMenu": "வழிசெலுத்தல் பட்டியை மூடவும்",
+    "collapseSidebar": "பக்கப் பட்டியைச் சுருக்கு",
+    "expandSidebar": "பக்கப் பட்டியை விரிவாக்கு"
+  },
+  "nav": {
+    "section": {
+      "operations": "செயல்பாடுகள்",
+      "administration": "நிர்வாகம்"
+    },
+    "dashboard": "முகப்புப் பலகை",
+    "createComplaint": "புகார் பதிவு செய்க",
+    "myComplaints": "எனது புகார்கள்",
+    "createRequest": "கோரிக்கை உருவாக்கு",
+    "myRequests": "எனது கோரிக்கைகள்",
+    "notifications": "அறிவிப்புகள்",
+    "profile": "சுயவிவரம்",
+    "assignedTickets": "ஒதுக்கப்பட்ட புகார்கள்",
+    "inProgress": "செயல்பாட்டில் உள்ளவை",
+    "completedTickets": "முடிக்கப்பட்ட புகார்கள்",
+    "departmentTickets": "துறை புகார்கள்",
+    "assignments": "பணி ஒதுக்கீடுகள்",
+    "teamOverview": "குழு மேலோட்டம்",
+    "reports": "அறிக்கைகள்",
+    "allTickets": "அனைத்து புகார்கள்",
+    "departments": "துறைகள்",
+    "usersStaff": "பயனர்கள் மற்றும் பணியாளர்கள்",
+    "categories": "வகைகள்",
+    "locations": "இடங்கள்",
+    "slaManagement": "SLA மேலாண்மை",
+    "reportsAnalytics": "அறிக்கைகள் மற்றும் பகுப்பாய்வு",
+    "auditLogs": "தணிக்கைப் பதிவுகள்",
+    "settings": "அமைப்புகள்"
+  },
+  "status": {
+    "submitted": "சமர்ப்பிக்கப்பட்டது",
+    "ai_classified": "AI வகைப்படுத்தப்பட்டது",
+    "pending_assignment": "ஒதுக்கீடு நிலுவையில்",
+    "assigned": "ஒதுக்கப்பட்டது",
+    "in_progress": "செயல்பாட்டில்",
+    "resolved": "தீர்க்கப்பட்டது",
+    "verified_closed": "சரிபார்க்கப்பட்டு மூடப்பட்டது",
+    "reopened": "மீண்டும் திறக்கப்பட்டது",
+    "rejected": "நிராகரிக்கப்பட்டது"
+  },
+  "priority": {
+    "low": "குறைந்தது",
+    "medium": "நடுத்தரம்",
+    "high": "உயர்",
+    "critical": "அவசரம்"
+  }
+}

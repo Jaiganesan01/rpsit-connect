@@ -1,0 +1,43 @@
+{
+  "name": "rpsit-connect-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "RPSIT CONNECT — Unified Smart Campus Complaint & Service Management Platform (Frontend)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:auth": "node scripts/test-auth.mjs",
+    "test:student": "node scripts/test-student.mjs",
+    "test:faculty": "node scripts/test-faculty.mjs",
+    "test:technician": "node scripts/test-technician.mjs",
+    "test:admin": "node scripts/test-admin.mjs",
+    "test:voice": "node scripts/test-voice.mjs",
+    "test:vision": "node scripts/test-vision.mjs",
+    "test:classification": "node scripts/test-classification.mjs",
+    "test:routing": "node scripts/test-routing.mjs",
+    "test:intelligence": "node scripts/test-intelligence.mjs",
+    "test:notifications": "node scripts/test-notifications.mjs",
+    "test:analytics": "node scripts/test-analytics.mjs",
+    "verify:pwa": "node scripts/verify-pwa.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

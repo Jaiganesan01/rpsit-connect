@@ -1,0 +1,236 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-navy: var(--color-navy);
+  --color-navy-hover: var(--color-navy-hover);
+  --color-navy-subtle: var(--color-navy-subtle);
+  --color-navy-foreground: var(--color-navy-foreground);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-subtle: var(--color-primary-subtle);
+  --color-primary-foreground: var(--color-primary-foreground);
+
+  --color-success: var(--color-success);
+  --color-success-hover: var(--color-success-hover);
+  --color-success-subtle: var(--color-success-subtle);
+  --color-success-border: var(--color-success-border);
+  --color-success-text: var(--color-success-text);
+
+  --color-warning: var(--color-warning);
+  --color-warning-hover: var(--color-warning-hover);
+  --color-warning-subtle: var(--color-warning-subtle);
+  --color-warning-border: var(--color-warning-border);
+  --color-warning-text: var(--color-warning-text);
+
+  --color-danger: var(--color-danger);
+  --color-danger-hover: var(--color-danger-hover);
+  --color-danger-subtle: var(--color-danger-subtle);
+  --color-danger-border: var(--color-danger-border);
+  --color-danger-text: var(--color-danger-text);
+
+  --color-info: var(--color-info);
+  --color-info-subtle: var(--color-info-subtle);
+  --color-info-border: var(--color-info-border);
+  --color-info-text: var(--color-info-text);
+
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-surface-selected: var(--color-surface-selected);
+
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-border-subtle: var(--color-border-subtle);
+
+  --color-disabled-bg: var(--color-disabled-bg);
+  --color-disabled-text: var(--color-disabled-text);
+  --color-disabled-border: var(--color-disabled-border);
+
+  --color-sidebar: var(--color-sidebar-bg);
+  --color-sidebar-border: var(--color-sidebar-border);
+  --color-sidebar-text: var(--color-sidebar-text);
+  --color-sidebar-text-muted: var(--color-sidebar-text-muted);
+  --color-sidebar-hover: var(--color-sidebar-hover);
+  --color-sidebar-active: var(--color-sidebar-active-bg);
+  --color-sidebar-active-text: var(--color-sidebar-active-text);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Generous vertical rhythm for Tamil script legibility */
+  html[lang='ta'] {
+    line-height: 1.65;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    overflow-x: clip;
+  }
+
+  /* Accessible keyboard focus indicator across all interactive elements */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-text-primary);
+  }
+}
+
+/* ==========================================================================
+ * Typography Scale Helpers
+ * Consistent sizes, weights, and line heights across English and Tamil UI.
+ * ========================================================================== */
+@layer components {
+  .type-page-title {
+    font-size: 1.5rem;       /* 24px */
+    line-height: 2rem;       /* 32px */
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .type-page-title {
+      font-size: 1.75rem;    /* 28px */
+      line-height: 2.25rem;  /* 36px */
+    }
+  }
+
+  .type-section-title {
+    font-size: 1.125rem;     /* 18px */
+    line-height: 1.625rem;   /* 26px */
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  .type-card-title {
+    font-size: 0.9375rem;    /* 15px */
+    line-height: 1.375rem;   /* 22px */
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .type-body {
+    font-size: 0.875rem;     /* 14px */
+    line-height: 1.45rem;    /* 23.2px (Tamil-safe) */
+    font-weight: 400;
+    color: var(--color-text-primary);
+  }
+
+  .type-label {
+    font-size: 0.8125rem;    /* 13px */
+    line-height: 1.25rem;    /* 20px */
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .type-helper {
+    font-size: 0.75rem;      /* 12px */
+    line-height: 1.125rem;   /* 18px */
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+
+  .type-table {
+    font-size: 0.8125rem;    /* 13px */
+    line-height: 1.25rem;    /* 20px */
+    font-weight: 400;
+    color: var(--color-text-primary);
+  }
+
+  .type-button {
+    font-size: 0.875rem;     /* 14px */
+    line-height: 1.25rem;    /* 20px */
+    font-weight: 500;
+  }
+
+  /* Skip to main content accessibility link */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-navy);
+    color: var(--color-navy-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: var(--shadow-md);
+    transition: top var(--duration-fast) var(--ease-standard);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* Subtle architectural dot grid for hero backdrop (CSS-only, zero asset overhead) */
+  .landing-grid-bg {
+    background-image: radial-gradient(var(--color-border-strong) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Safe-area helpers for notched phones & standalone PWA mode */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

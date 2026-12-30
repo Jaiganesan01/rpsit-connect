@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline — RPSIT CONNECT</title>
+    <meta name="theme-color" content="#142B45" />
+    <style>
+      :root {
+        --bg: #f5f7fa;
+        --surface: #ffffff;
+        --navy: #142b45;
+        --primary: #2878b9;
+        --primary-hover: #1f649c;
+        --text: #1f2937;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --warn-bg: #fdf5e7;
+        --warn-border: #f3d6a2;
+        --warn-text: #8c5206;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1522;
+          --surface: #112033;
+          --navy: #f1f5f9;
+          --primary: #3b93d9;
+          --primary-hover: #53a2e0;
+          --text: #f1f5f9;
+          --muted: #a3b3c6;
+          --border: #22364f;
+          --warn-bg: rgba(235, 176, 77, 0.14);
+          --warn-border: rgba(235, 176, 77, 0.35);
+          --warn-text: #f7ca74;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', 'Noto Sans Tamil', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 28px 24px;
+        box-shadow: 0 4px 14px rgba(20, 43, 69, 0.08);
+        text-align: center;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        color: var(--warn-text);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+
+      p {
+        margin: 0 0 12px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .note {
+        margin: 18px 0 22px;
+        padding: 12px 14px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text);
+        text-align: left;
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      @media (min-width: 420px) {
+        .actions {
+          flex-direction: row;
+          justify-content: center;
+        }
+      }
+
+      button,
+      a {
+        min-height: 42px;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--text);
+      }
+
+      .brand {
+        margin-top: 22px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <div class="badge" role="status">No Internet Connection</div>
+      <h1>You are currently offline</h1>
+      <p>
+        RPSIT CONNECT could not reach the server. Please check your Wi-Fi or mobile data connection and try again.
+      </p>
+      <div class="note">
+        <strong>Important:</strong> Live complaint submission, voice/image analysis, account sign-in, and real-time status tracking require an active internet connection. No complaints are submitted while offline.
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-primary" onclick="window.location.reload()">
+          Retry Connection
+        </button>
+        <a href="/" class="btn-secondary">Back to Home</a>
+      </div>
+      <div class="brand">
+        <strong>RPSIT CONNECT</strong> — One Campus. One Platform. Faster Solutions.
+      </div>
+    </main>
+  </body>
+</html>
