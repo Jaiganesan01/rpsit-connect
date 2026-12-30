@@ -293,6 +293,8 @@ def list_tickets(
         else:
             stmt = stmt.where(Ticket.status == status)
     if department_id:
+        if not ctx.has_permission("tickets:read:all") and department_id not in ctx.department_ids:
+            return paginated([], page=page, page_size=page_size, total_items=0, request_id=get_request_id(request))
         stmt = stmt.where(Ticket.department_id == department_id)
     if category_id:
         stmt = stmt.where(Ticket.category_id == category_id)
@@ -746,14 +748,22 @@ def transition_ticket(
         "reopened": "ticket_reopened",
         "verified_closed": "ticket_closed",
     }
+    status_label_map = {
+        "in_progress": "Work Ongoing",
+        "resolved": "Work Solved",
+        "verified_closed": "Closed",
+        "reopened": "Reopened",
+        "rejected": "Rejected",
+    }
+    friendly_status = status_label_map.get(to_status, to_status.replace("_", " "))
     emit_notification(
         db,
         recipient_id=ticket.reporter_id,
         ticket_id=ticket.id,
         event_type=event_map.get(to_status, "ticket_updated"),
-        title=f"Ticket {ticket.ticket_number} updated to {to_status.replace('_', ' ')}",
-        body=body.reason or body.resolution_notes or f"Status changed to {to_status}.",
-        send_email=to_status in {"resolved", "verified_closed"},
+        title=f"Ticket {ticket.ticket_number}: {friendly_status}",
+        body=body.reason or body.resolution_notes or f"Your ticket status is now {friendly_status}.",
+        send_email=to_status in {"in_progress", "resolved", "verified_closed"},
         send_push=True,
     )
     if to_status == "reopened" and ticket.current_assignee_id:

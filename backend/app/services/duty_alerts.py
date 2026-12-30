@@ -169,7 +169,7 @@ def dispatch_duty_alert_for_ticket(
                     f"Title: {ticket.title}\n"
                     f"Description: {ticket.description}\n\n"
                     f"Please open the ticket in RPSIT CONNECT and respond within {timeout_minutes} minutes "
-                    f"(if unresponded, a follow-up reminder email will be sent):\n"
+                    f"(if unresponded, a reminder email will be sent after {timeout_minutes} minutes and every 5 minutes until addressed):\n"
                     f"{ticket_portal_url}\n"
                 ),
                 html_body=(
@@ -333,23 +333,28 @@ def process_overdue_duty_reminders(db: Session) -> int:
                 body=(
                     f"Hello {target_user.full_name if target_user else 'Team'},\n\n"
                     f"This is an automated follow-up reminder. Ticket {ticket.ticket_number} "
-                    f"has not been responded to within {settings.duty_response_timeout_minutes} minutes:\n\n"
+                    f"has still not been addressed:\n\n"
                     f"Title: {ticket.title}\n"
                     f"Priority: {ticket.priority.upper()}\n\n"
-                    f"Please open the ticket, mark it In Progress, and follow up with the reporter:\n"
+                    f"Please open the ticket, mark it Work Ongoing, and follow up with the reporter "
+                    f"(reminders repeat every 5 minutes until addressed):\n"
                     f"{ticket_portal_url}\n"
                 ),
                 html_body=(
                     f"<p>Hello <strong>{html.escape(target_user.full_name if target_user else 'Team')}</strong>,</p>"
                     f"<p><strong>Follow-Up Reminder:</strong> Ticket <strong>{html.escape(ticket.ticket_number)}</strong> "
-                    f"has not been addressed within {settings.duty_response_timeout_minutes} minutes.</p>"
+                    f"has still not been addressed.</p>"
                     f"<p><strong>Issue:</strong> {html.escape(ticket.title)}</p>"
+                    f"<p>Please accept the ticket to stop recurring 5-minute reminders:</p>"
                     f"<p><a href=\"{html.escape(ticket_portal_url)}\">Accept &amp; Respond Now</a></p>"
                 ),
             )
-            row.missed_call_status = "reminder_sent" if email_res.status == "sent" else email_res.status
+            # Keep status as 'pending' and schedule the next reminder in 5 minutes
+            # until the ticket is addressed (marked in_progress/resolved/closed).
+            row.missed_call_status = "pending"
             row.missed_call_error = email_res.error
             row.missed_call_sent_at = now
+            row.response_deadline_at = now + timedelta(minutes=5)
         else:
             row.missed_call_status = "reminder_sent"
             row.missed_call_sent_at = now

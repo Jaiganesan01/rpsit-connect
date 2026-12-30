@@ -5,11 +5,11 @@ import type { TicketStatus } from '@/types/domain';
 const STATUS_META: Record<TicketStatus, { variant: BadgeVariant; fallback: string }> = {
   submitted: { variant: 'neutral', fallback: 'Submitted' },
   ai_classified: { variant: 'primary', fallback: 'AI Classified' },
-  pending_assignment: { variant: 'warning', fallback: 'Pending Assignment' },
+  pending_assignment: { variant: 'warning', fallback: 'Pending' },
   assigned: { variant: 'navy', fallback: 'Assigned' },
-  in_progress: { variant: 'primary', fallback: 'In Progress' },
-  resolved: { variant: 'success', fallback: 'Resolved' },
-  verified_closed: { variant: 'success', fallback: 'Verified / Closed' },
+  in_progress: { variant: 'primary', fallback: 'Work Ongoing' },
+  resolved: { variant: 'success', fallback: 'Work Solved' },
+  verified_closed: { variant: 'success', fallback: 'Closed' },
   reopened: { variant: 'warning', fallback: 'Reopened' },
   rejected: { variant: 'danger', fallback: 'Rejected' },
 };

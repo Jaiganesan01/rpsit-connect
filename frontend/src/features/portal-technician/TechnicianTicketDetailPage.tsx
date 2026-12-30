@@ -125,7 +125,7 @@ export function TechnicianTicketDetailPage({ ticketId }: TechnicianTicketDetailP
       const res = await technicianApi.startWork(ticket.id, ticket.version);
       setTicket(res.data);
       setConfirmStartOpen(false);
-      addToast({ title: 'Work started — status updated to In Progress', variant: 'success' });
+      addToast({ title: 'Work started — status updated to Work Ongoing', variant: 'success' });
       setReloadKey((k) => k + 1);
     } catch (err) {
       addToast({
@@ -171,8 +171,8 @@ export function TechnicianTicketDetailPage({ ticketId }: TechnicianTicketDetailP
       setEvidenceDescription('');
       setResolutionNotes('');
       addToast({
-        title: 'Ticket marked Resolved',
-        description: 'Awaiting reporter verification and feedback.',
+        title: 'Ticket marked Work Solved',
+        description: 'Awaiting reporter verification and closing confirmation.',
         variant: 'success',
       });
       setReloadKey((k) => k + 1);

@@ -66,7 +66,7 @@ function formatDuration(totalSeconds: number): string {
 export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintInputProps) {
   const [config, setConfig] = useState<VoiceConfigResponse | null>(null);
   const [languageMode, setLanguageMode] = useState<VoiceLanguageMode>('auto');
-  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(true);
   const [status, setStatus] = useState<RecorderStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -195,12 +195,6 @@ export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintIn
 
   const handleStartRecording = async () => {
     setErrorMessage(null);
-
-    if (!consentAccepted) {
-      setStatus('failed');
-      setErrorMessage('Please confirm the audio recording consent checkbox before recording.');
-      return;
-    }
 
     if (
       typeof window === 'undefined' ||
@@ -345,7 +339,7 @@ export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintIn
     const recognition = new SpeechRec();
     recognition.lang = languageMode === 'ta' ? 'ta-IN' : 'en-IN';
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
 
     recognition.onresult = (event) => {
       const parts: string[] = [];
@@ -564,14 +558,14 @@ export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintIn
         </div>
 
         <Select
-          label="Language mode (optional)"
-          containerClassName="w-full sm:w-52"
+          label="Speech language"
+          containerClassName="w-full sm:w-56"
           value={languageMode}
           disabled={disabled || isBusy || isActivelyRecording}
           onChange={(e) => setLanguageMode(e.target.value as VoiceLanguageMode)}
           options={[
-            { value: 'auto', label: 'Auto-detect (Recommended)' },
-            { value: 'ta', label: 'Tamil (தமிழ்)' },
+            { value: 'auto', label: 'Tanglish / Indian English' },
+            { value: 'ta', label: 'Tamil (தமிழ் script)' },
             { value: 'en', label: 'English' },
             { value: 'tanglish', label: 'Tanglish (Mixed)' },
           ]}

@@ -48,7 +48,7 @@ export function StudentRegisterPage() {
     const cleanName = fullName.trim();
 
     if (!cleanRegNo) nextErrors.registerNumber = 'Enter your student register number.';
-    if (!cleanEmail) nextErrors.collegeEmail = 'Enter your official college email.';
+    if (!cleanEmail) nextErrors.collegeEmail = 'Enter your official email ID.';
     else if (!EMAIL_PATTERN.test(cleanEmail)) nextErrors.collegeEmail = 'Enter a valid email address.';
     if (!cleanName) nextErrors.fullName = 'Enter your full name.';
     if (!departmentCode) nextErrors.departmentCode = 'Select your department.';
@@ -150,7 +150,7 @@ export function StudentRegisterPage() {
           </div>
 
           <Input
-            label="Official College Email"
+            label="Official Email ID"
             type="email"
             autoComplete="email"
             value={collegeEmail}
@@ -159,7 +159,7 @@ export function StudentRegisterPage() {
               setCollegeEmail(e.target.value);
               clearError('collegeEmail');
             }}
-            placeholder="name@college-domain"
+            placeholder="name@example.com"
             error={errors.collegeEmail}
             required
           />

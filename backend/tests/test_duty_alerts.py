@@ -128,7 +128,18 @@ def test_on_duty_email_and_3min_reminder_then_off_duty_principal_fallback(
     assert emails_sent[0]["to_email"] == tech.email
     assert "REMINDER" in (emails_sent[0]["subject"] or "")
     db.refresh(dispatch)
-    assert dispatch.missed_call_status == "reminder_sent"
+    assert dispatch.missed_call_status == "pending"
+    assert dispatch.missed_call_sent_at is not None
+
+    # Simulate another 5 minutes passing without response -> recurring reminder fires
+    emails_sent.clear()
+    dispatch.response_deadline_at = utcnow() - timedelta(minutes=1)
+    db.commit()
+    triggered_2 = process_overdue_duty_reminders(db)
+    db.commit()
+    assert triggered_2 == 1
+    assert len(emails_sent) == 1
+    assert "REMINDER" in (emails_sent[0]["subject"] or "")
     reminder_notif = db.scalar(
         select(Notification).where(
             Notification.recipient_id == tech.id,

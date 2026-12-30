@@ -278,7 +278,7 @@ export function AdminUsersPage() {
       >
         <form onSubmit={(e) => void handleInvite(e)} className="space-y-4">
           <Input label="Full Name" value={inviteName} onChange={(e) => setInviteName(e.target.value)} required />
-          <Input label="Official College Email" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required />
+          <Input label="Official Email ID" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required />
           <Input label="Staff / Institutional ID" value={inviteId} onChange={(e) => setInviteId(e.target.value)} required />
           <Select
             label="Assigned Role"

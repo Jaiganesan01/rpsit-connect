@@ -155,7 +155,7 @@ export function StudentProfilePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="type-helper">Official College Email</dt>
+                  <dt className="type-helper">Official Email ID</dt>
                   <dd className="mt-0.5 font-medium text-text-primary">{profile.email}</dd>
                 </div>
                 <div>

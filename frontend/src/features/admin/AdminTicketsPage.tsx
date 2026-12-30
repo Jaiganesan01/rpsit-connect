@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { useToast } from '@/app/providers';
+import { useAuth, useToast } from '@/app/providers';
 import {
   DataTable,
   Pagination,
@@ -21,7 +21,7 @@ import {
   Select,
   Textarea,
 } from '@/components/ui';
-import { formatShortDate } from '@/features/portal-student/studentConfig';
+import { formatDateTime } from '@/features/portal-student/studentConfig';
 import { getSlaBadgeMeta } from '@/features/portal-technician/technicianConfig';
 import { ApiError } from '@/services/apiClient';
 import { adminApi } from '@/services/adminApi';
@@ -32,7 +32,9 @@ import type { AdminTicketRow, DepartmentAdminRecord } from './adminTypes';
 const PAGE_SIZE = 15;
 
 export function AdminTicketsPage() {
+  const { user } = useAuth();
   const { addToast } = useToast();
+  const isCampusAdmin = user?.role === 'principal' || user?.role === 'system_admin';
 
   const [tickets, setTickets] = useState<AdminTicketRow[]>([]);
   const [departments, setDepartments] = useState<DepartmentAdminRecord[]>([]);
@@ -226,7 +228,7 @@ export function AdminTicketsPage() {
     {
       key: 'created_at',
       header: 'Submitted',
-      render: (row) => <span className="text-xs text-text-secondary whitespace-nowrap">{formatShortDate(row.created_at)}</span>,
+      render: (row) => <span className="text-xs text-text-secondary whitespace-nowrap tabular-nums">{formatDateTime(row.created_at)}</span>,
     },
     {
       key: 'actions',
@@ -257,8 +259,8 @@ export function AdminTicketsPage() {
       />
 
       <Card className="mb-5">
-        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="lg:col-span-2">
+        <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2 lg:col-span-2">
             <SearchInput
               value={search}
               onChange={(val) => {
@@ -269,16 +271,18 @@ export function AdminTicketsPage() {
               ariaLabel="Search complaints"
             />
           </div>
-          <Select
-            aria-label="Filter by department"
-            placeholder="All departments"
-            value={departmentId}
-            onChange={(e) => {
-              setDepartmentId(e.target.value);
-              setPage(1);
-            }}
-            options={departments.map((d) => ({ value: d.id, label: d.name }))}
-          />
+          {isCampusAdmin && (
+            <Select
+              aria-label="Filter by department"
+              placeholder="All departments"
+              value={departmentId}
+              onChange={(e) => {
+                setDepartmentId(e.target.value);
+                setPage(1);
+              }}
+              options={departments.map((d) => ({ value: d.id, label: d.name }))}
+            />
+          )}
           <Select
             aria-label="Filter by status"
             value={statusFilter}
@@ -289,11 +293,11 @@ export function AdminTicketsPage() {
             options={[
               { value: 'all', label: 'All statuses' },
               { value: 'submitted', label: 'Submitted' },
-              { value: 'pending_assignment', label: 'Pending Assignment' },
+              { value: 'pending_assignment', label: 'Pending' },
               { value: 'assigned', label: 'Assigned' },
-              { value: 'in_progress', label: 'In Progress' },
-              { value: 'resolved', label: 'Resolved' },
-              { value: 'verified_closed', label: 'Verified / Closed' },
+              { value: 'in_progress', label: 'Work Ongoing' },
+              { value: 'resolved', label: 'Work Solved' },
+              { value: 'verified_closed', label: 'Closed' },
               { value: 'reopened', label: 'Reopened' },
               { value: 'rejected', label: 'Rejected' },
             ]}
@@ -313,10 +317,8 @@ export function AdminTicketsPage() {
               { value: 'low', label: 'Low' },
             ]}
           />
-          <div className="flex gap-2">
-            <Input type="date" aria-label="From date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-            <Input type="date" aria-label="To date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-          </div>
+          <Input type="date" aria-label="From date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          <Input type="date" aria-label="To date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
         </CardContent>
       </Card>
 
@@ -391,6 +393,43 @@ export function AdminTicketsPage() {
                 </Button>
               </div>
             </form>
+
+            {selected.status === 'resolved' && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-success-border bg-success-subtle/60 p-3">
+                <p className="text-xs font-medium text-success-text">
+                  This ticket is marked Work Solved. Confirm to close it.
+                </p>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  isLoading={isActionBusy}
+                  onClick={() => {
+                    setIsActionBusy(true);
+                    void adminApi
+                      .transitionTicket(selected.id, {
+                        to_status: 'verified_closed',
+                        reason: 'Confirmed closed after work solved.',
+                        expected_version: selected.version,
+                      })
+                      .then(() => {
+                        addToast({ title: 'Ticket marked Closed', variant: 'success' });
+                        setSelected(null);
+                        setReloadKey((k) => k + 1);
+                      })
+                      .catch((err) => {
+                        addToast({
+                          title: 'Could not close ticket',
+                          description: err instanceof ApiError ? err.message : 'Please try again.',
+                          variant: 'error',
+                        });
+                      })
+                      .finally(() => setIsActionBusy(false));
+                  }}
+                >
+                  Confirm &amp; Close Ticket
+                </Button>
+              </div>
+            )}
 
             {selected.status !== 'rejected' && selected.status !== 'verified_closed' && (
               <div className="space-y-3 border-t border-border pt-4">
