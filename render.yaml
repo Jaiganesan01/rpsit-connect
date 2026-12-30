@@ -27,9 +27,9 @@ services:
           name: rpsit-connect-db
           property: connectionString
       - key: FRONTEND_URL
-        value: https://your-app.vercel.app
+        value: https://rpsit-connect.vercel.app
       - key: ALLOWED_ORIGINS
-        value: https://your-app.vercel.app
+        value: https://rpsit-connect.vercel.app
       - key: EMAIL_ENABLED
         value: "false"
 

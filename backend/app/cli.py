@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import getpass
+import os
 import sys
 
 from sqlalchemy import select
@@ -16,6 +17,40 @@ def cmd_seed() -> None:
     try:
         seed_baseline(session)
         print("Baseline seed complete (7 roles, permissions, 6 initial departments, safe settings).")
+
+        # Optional non-interactive bootstrap for PaaS free tiers (only if no Principal exists yet)
+        p_email = os.getenv("BOOTSTRAP_PRINCIPAL_EMAIL", "").strip().lower()
+        p_name = os.getenv("BOOTSTRAP_PRINCIPAL_NAME", "").strip()
+        p_id = os.getenv("BOOTSTRAP_PRINCIPAL_ID", "").strip()
+        p_pwd = os.getenv("BOOTSTRAP_PRINCIPAL_PASSWORD", "")
+        if p_email and p_name and p_id and p_pwd:
+            principal_role = session.scalar(select(Role).where(Role.key == "principal"))
+            existing_principal = (
+                session.scalar(
+                    select(UserRole).where(UserRole.role_id == principal_role.id)
+                )
+                if principal_role is not None
+                else None
+            )
+            if principal_role is not None and existing_principal is None:
+                if session.scalar(select(User).where(User.email == p_email)) is None:
+                    issues = validate_password_policy(p_pwd, 8)
+                    if not issues:
+                        user = User(
+                            email=p_email,
+                            institutional_id=p_id,
+                            full_name=p_name,
+                            password_hash=hash_password(p_pwd),
+                            account_type="admin",
+                            is_active=True,
+                            is_email_verified=True,
+                            must_change_password=False,
+                        )
+                        session.add(user)
+                        session.flush()
+                        session.add(UserRole(user_id=user.id, role_id=principal_role.id))
+                        session.commit()
+                        print("Initial Principal – Super Admin account bootstrapped.")
     finally:
         session.close()
 
