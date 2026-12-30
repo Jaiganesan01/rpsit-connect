@@ -69,6 +69,9 @@ class Settings(BaseSettings):
 
     # Email (disabled unless configured — never fakes delivery)
     email_enabled: bool = False
+    email_provider: Literal["smtp", "brevo", "resend"] = "smtp"
+    email_api_key: str = ""
+    email_from_name: str = "RPSIT CONNECT"
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_use_tls: bool = True
