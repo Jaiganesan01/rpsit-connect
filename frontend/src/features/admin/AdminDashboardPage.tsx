@@ -175,10 +175,34 @@ export function AdminDashboardPage() {
         aria-label="Complaint lifecycle KPIs"
         className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <StatCard label="Total Complaints" value={val(overview?.total_complaints)} tone="primary" icon={<Ticket className="h-5 w-5" />} />
-        <StatCard label="Pending Assignment" value={val(overview?.pending_complaints)} tone="warning" icon={<Clock className="h-5 w-5" />} />
-        <StatCard label="In Progress" value={val(overview?.in_progress_complaints)} tone="primary" icon={<UserCheck className="h-5 w-5" />} />
-        <StatCard label="Resolved" value={val(overview?.resolved_complaints)} tone="success" icon={<CheckCircle2 className="h-5 w-5" />} />
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_ROUTE_PATHS.tickets)}
+          className="text-left rounded-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <StatCard label="Total Complaints" value={val(overview?.total_complaints)} tone="primary" icon={<Ticket className="h-5 w-5" />} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_ROUTE_PATHS.tickets)}
+          className="text-left rounded-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <StatCard label="Pending Assignment" value={val(overview?.pending_complaints)} tone="warning" icon={<Clock className="h-5 w-5" />} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_ROUTE_PATHS.tickets)}
+          className="text-left rounded-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <StatCard label="In Progress" value={val(overview?.in_progress_complaints)} tone="primary" icon={<UserCheck className="h-5 w-5" />} />
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(ADMIN_ROUTE_PATHS.tickets)}
+          className="text-left rounded-lg transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <StatCard label="Resolved" value={val(overview?.resolved_complaints)} tone="success" icon={<CheckCircle2 className="h-5 w-5" />} />
+        </button>
       </section>
 
       {/* Visualizations */}

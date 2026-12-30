@@ -340,7 +340,6 @@ export function AdminTicketsPage() {
             rows={tickets}
             rowKey={(row) => row.id}
             isLoading={isLoading}
-            onRowClick={openManageModal}
             emptyTitle="No complaints found"
             emptyDescription="No complaints match your active filters."
           />
@@ -397,91 +396,120 @@ export function AdminTicketsPage() {
               </div>
             </form>
 
-            {(selected.status === 'pending_assignment' || selected.status === 'assigned' || selected.status === 'in_progress') && (
+            {selected.status !== 'rejected' && selected.status !== 'verified_closed' && (
               <div className="space-y-3 rounded-md border border-border bg-surface-subtle p-3">
-                <p className="text-xs font-semibold text-text-primary">Quick Status Actions</p>
-                <div className="flex flex-wrap gap-2">
-                  {(selected.status === 'pending_assignment' || selected.status === 'assigned') && (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      isLoading={isActionBusy}
-                      onClick={() => {
-                        setIsActionBusy(true);
-                        void adminApi
-                          .transitionTicket(selected.id, {
-                            to_status: 'in_progress',
-                            reason: 'Work started very soon — team is addressing this issue.',
-                            expected_version: selected.version,
-                          })
-                          .then(() => {
-                            addToast({
-                              title: 'Updated to Work Ongoing',
-                              description: 'Reporter has been notified.',
-                              variant: 'success',
-                            });
-                            setSelected(null);
-                            setReloadKey((k) => k + 1);
-                          })
-                          .catch((err) => {
-                            addToast({
-                              title: 'Status update failed',
-                              description: err instanceof ApiError ? err.message : 'Please try again.',
-                              variant: 'error',
-                            });
-                          })
-                          .finally(() => setIsActionBusy(false));
-                      }}
-                    >
-                      Mark Work Ongoing
-                    </Button>
-                  )}
-                  {selected.status === 'in_progress' && (
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      isLoading={isActionBusy}
-                      onClick={() => {
-                        setIsActionBusy(true);
-                        void adminApi
-                          .transitionTicket(selected.id, {
-                            to_status: 'resolved',
-                            resolution_notes: replyText.trim() || 'Issue resolved and completed.',
-                            expected_version: selected.version,
-                          })
-                          .then(() => {
-                            addToast({
-                              title: 'Issue resolved and completed',
-                              description: 'Reporter has been notified.',
-                              variant: 'success',
-                            });
-                            setSelected(null);
-                            setReloadKey((k) => k + 1);
-                          })
-                          .catch((err) => {
-                            addToast({
-                              title: 'Status update failed',
-                              description: err instanceof ApiError ? err.message : 'Please try again.',
-                              variant: 'error',
-                            });
-                          })
-                          .finally(() => setIsActionBusy(false));
-                      }}
-                    >
-                      Issue resolved and completed
-                    </Button>
-                  )}
+                <p className="text-xs font-semibold text-text-primary">Update Status &amp; Notify Reporter</p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <Button
+                    variant={selected.status === 'assigned' ? 'navy' : 'outline'}
+                    size="sm"
+                    isLoading={isActionBusy}
+                    onClick={() => {
+                      setIsActionBusy(true);
+                      void adminApi
+                        .transitionTicket(selected.id, {
+                          to_status: 'assigned',
+                          reason: replyText.trim() || 'Work will start soon.',
+                          expected_version: selected.version,
+                        })
+                        .then(() => {
+                          addToast({
+                            title: 'Status updated: Work will start soon',
+                            description: 'Reporter has been notified.',
+                            variant: 'success',
+                          });
+                          setSelected(null);
+                          setReloadKey((k) => k + 1);
+                        })
+                        .catch((err) => {
+                          addToast({
+                            title: 'Status update failed',
+                            description: err instanceof ApiError ? err.message : 'Please try again.',
+                            variant: 'error',
+                          });
+                        })
+                        .finally(() => setIsActionBusy(false));
+                    }}
+                  >
+                    Work will start soon
+                  </Button>
+                  <Button
+                    variant={selected.status === 'in_progress' ? 'primary' : 'outline'}
+                    size="sm"
+                    isLoading={isActionBusy}
+                    onClick={() => {
+                      setIsActionBusy(true);
+                      void adminApi
+                        .transitionTicket(selected.id, {
+                          to_status: 'in_progress',
+                          reason: replyText.trim() || 'Work is currently in progress.',
+                          expected_version: selected.version,
+                        })
+                        .then(() => {
+                          addToast({
+                            title: 'Status updated: Work in Progress',
+                            description: 'Reporter has been notified.',
+                            variant: 'success',
+                          });
+                          setSelected(null);
+                          setReloadKey((k) => k + 1);
+                        })
+                        .catch((err) => {
+                          addToast({
+                            title: 'Status update failed',
+                            description: err instanceof ApiError ? err.message : 'Please try again.',
+                            variant: 'error',
+                          });
+                        })
+                        .finally(() => setIsActionBusy(false));
+                    }}
+                  >
+                    Work in Progress
+                  </Button>
+                  <Button
+                    variant={selected.status === 'resolved' ? 'primary' : 'outline'}
+                    size="sm"
+                    isLoading={isActionBusy}
+                    onClick={() => {
+                      setIsActionBusy(true);
+                      void adminApi
+                        .transitionTicket(selected.id, {
+                          to_status: 'resolved',
+                          resolution_notes: replyText.trim() || 'Issue resolved and completed.',
+                          expected_version: selected.version,
+                        })
+                        .then(() => {
+                          addToast({
+                            title: 'Status updated: Work Completed',
+                            description: 'Reporter has been notified.',
+                            variant: 'success',
+                          });
+                          setSelected(null);
+                          setReloadKey((k) => k + 1);
+                        })
+                        .catch((err) => {
+                          addToast({
+                            title: 'Status update failed',
+                            description: err instanceof ApiError ? err.message : 'Please try again.',
+                            variant: 'error',
+                          });
+                        })
+                        .finally(() => setIsActionBusy(false));
+                    }}
+                  >
+                    Work Completed
+                  </Button>
                 </div>
                 <Textarea
-                  label="Reply to Reporter (Visible to student/staff who raised this ticket)"
-                  placeholder="Write a quick update or reply (e.g., Plumber is on the way, will start in 10 mins)..."
+                  label="Update Note (Optional)"
+                  placeholder="Optional note sent to the reporter (e.g., Plumber on the way, replacing tap)..."
                   value={replyText}
                   disabled={isActionBusy}
                   onChange={(e) => setReplyText(e.target.value)}
                   rows={2}
                 />
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   disabled={isActionBusy || !replyText.trim()}
                   onClick={() => {
@@ -493,7 +521,7 @@ export function AdminTicketsPage() {
                       })
                       .then(() => {
                         addToast({
-                          title: 'Reply sent to reporter',
+                          title: 'Note sent to reporter',
                           description: 'The reporter can now view your update on their ticket.',
                           variant: 'success',
                         });
@@ -501,7 +529,7 @@ export function AdminTicketsPage() {
                       })
                       .catch((err) => {
                         addToast({
-                          title: 'Could not send reply',
+                          title: 'Could not send note',
                           description: err instanceof ApiError ? err.message : 'Please try again.',
                           variant: 'error',
                         });
@@ -509,7 +537,7 @@ export function AdminTicketsPage() {
                       .finally(() => setIsActionBusy(false));
                   }}
                 >
-                  Send Reply
+                  Send Note Only
                 </Button>
               </div>
             )}

@@ -679,10 +679,12 @@ def transition_ticket(
 
     # Strict role-based transition authorization
     permitted = False
-    if to_status == "in_progress":
+    if to_status == "assigned":
+        permitted = ((is_assignee or is_dept_pending_tech) and ctx.has_permission("tickets:start_work:assigned")) or ctx.is_campus_admin() or (ctx.is_department_scoped_lead() and ticket.department_id in ctx.department_ids)
+    elif to_status == "in_progress":
         permitted = ((is_assignee or is_dept_pending_tech) and ctx.has_permission("tickets:start_work:assigned")) or ctx.is_campus_admin() or (ctx.is_department_scoped_lead() and ticket.department_id in ctx.department_ids)
     elif to_status == "resolved":
-        permitted = (is_assignee and ctx.has_permission("tickets:resolve:assigned")) or ctx.is_campus_admin() or (ctx.is_department_scoped_lead() and ticket.department_id in ctx.department_ids)
+        permitted = ((is_assignee or is_dept_pending_tech) and ctx.has_permission("tickets:resolve:assigned")) or ctx.is_campus_admin() or (ctx.is_department_scoped_lead() and ticket.department_id in ctx.department_ids)
     elif to_status == "verified_closed":
         # Technicians CANNOT directly close/verify tickets!
         permitted = is_reporter or ctx.is_campus_admin() or (ctx.is_department_scoped_lead() and ticket.department_id in ctx.department_ids)
@@ -739,7 +741,7 @@ def transition_ticket(
             reason=body.reason,
             resolution_notes=body.resolution_notes,
         )
-    if to_status in {"in_progress", "resolved", "verified_closed", "rejected"}:
+    if to_status in {"assigned", "in_progress", "resolved", "verified_closed", "rejected"}:
         mark_duty_alert_responded(db, ticket_id=ticket.id)
 
     event_map = {

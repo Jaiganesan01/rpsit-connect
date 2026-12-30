@@ -12,14 +12,14 @@ from app.models.tickets import SlaTracking, Ticket, TicketStatusHistory
 
 # Strict canonical lifecycle transition matrix (Prompt 01 §5 & Prompt 10 §9)
 ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
-    "submitted": frozenset({"ai_classified", "pending_assignment", "rejected"}),
-    "ai_classified": frozenset({"pending_assignment", "rejected"}),
-    "pending_assignment": frozenset({"assigned", "rejected"}),
-    "assigned": frozenset({"assigned", "in_progress", "rejected"}),
-    "in_progress": frozenset({"resolved", "rejected"}),
+    "submitted": frozenset({"ai_classified", "pending_assignment", "assigned", "in_progress", "rejected"}),
+    "ai_classified": frozenset({"pending_assignment", "assigned", "in_progress", "rejected"}),
+    "pending_assignment": frozenset({"assigned", "in_progress", "resolved", "rejected"}),
+    "assigned": frozenset({"assigned", "in_progress", "resolved", "rejected"}),
+    "in_progress": frozenset({"resolved", "verified_closed", "rejected"}),
     "resolved": frozenset({"verified_closed", "reopened"}),
     "verified_closed": frozenset({"reopened"}),
-    "reopened": frozenset({"assigned", "in_progress", "rejected"}),
+    "reopened": frozenset({"assigned", "in_progress", "resolved", "rejected"}),
     "rejected": frozenset(),
 }
 
