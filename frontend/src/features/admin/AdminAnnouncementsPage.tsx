@@ -241,8 +241,8 @@ export function AdminAnnouncementsPage() {
               options={[
                 { value: 'all', label: 'Entire Campus' },
                 { value: 'students', label: 'Students' },
-                { value: 'faculty_staff', label: 'Faculty & Staff' },
-                { value: 'technicians', label: 'Technicians' },
+                { value: 'faculty_staff', label: 'Faculty & HOD' },
+                { value: 'technicians', label: 'Staff & Technicians' },
                 { value: 'admins', label: 'Administrators' },
               ]}
             />

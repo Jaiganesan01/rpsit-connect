@@ -13,11 +13,11 @@ export type UserRole =
 export const ROLE_LABELS: Record<UserRole, string> = {
   principal: 'Principal – Super Admin',
   system_admin: 'System Administrator',
-  hod: 'HOD / Department Head',
-  facility_manager: 'Facility / Service Manager',
-  technician: 'Technician / Maintenance Staff',
+  hod: 'HOD (Faculty)',
+  facility_manager: 'Service / Staff Lead',
+  technician: 'Staff & Technician',
   student: 'Student',
-  faculty_staff: 'Faculty / Staff',
+  faculty_staff: 'Faculty (Teaching)',
 };
 
 /**

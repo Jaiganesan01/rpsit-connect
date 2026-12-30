@@ -8,26 +8,20 @@ import { PasswordInput } from './PasswordInput';
 
 export function FacultyStaffLoginForm({ isSubmitting, onSubmit }: LoginFormProps) {
   const { navigate } = useRouter();
-  const [staffId, setStaffId] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{
-    staffId?: string;
     identifier?: string;
     password?: string;
   }>({});
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const trimmedStaffId = staffId.trim();
     const trimmedIdentifier = identifier.trim();
     const nextErrors: typeof errors = {};
 
-    if (!trimmedStaffId) {
-      nextErrors.staffId = 'Enter your official Staff ID.';
-    }
     if (!trimmedIdentifier) {
-      nextErrors.identifier = 'Enter your official college email or username.';
+      nextErrors.identifier = 'Enter your Faculty / HOD ID or official email.';
     }
     if (!password) {
       nextErrors.password = 'Enter your password.';
@@ -38,7 +32,6 @@ export function FacultyStaffLoginForm({ isSubmitting, onSubmit }: LoginFormProps
 
     onSubmit({
       portal_hint: 'faculty_staff',
-      staff_id: trimmedStaffId,
       identifier: trimmedIdentifier,
       password,
     });
@@ -49,29 +42,15 @@ export function FacultyStaffLoginForm({ isSubmitting, onSubmit }: LoginFormProps
       <div className="flex items-start gap-2 rounded-md border border-border bg-surface-subtle p-3 text-xs text-text-secondary">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          Faculty and staff accounts are provisioned by college administration. You will be asked to update temporary credentials on first sign-in.
+          For teaching faculty and Heads of Department (HOD). Sign in using your Staff ID or official email.
         </p>
       </div>
 
       <Input
-        label="Official Staff ID"
-        name="staff_id"
-        placeholder="Enter your Staff ID"
-        value={staffId}
-        disabled={isSubmitting}
-        onChange={(e) => {
-          setStaffId(e.target.value);
-          if (errors.staffId) setErrors((prev) => ({ ...prev, staffId: undefined }));
-        }}
-        error={errors.staffId}
-        required
-      />
-
-      <Input
-        label="Official College Email or Username"
+        label="Faculty / HOD ID or Official Email"
         name="identifier"
         autoComplete="username"
-        placeholder="Enter official email or username"
+        placeholder="Enter Staff ID or official email"
         value={identifier}
         disabled={isSubmitting}
         onChange={(e) => {
@@ -121,7 +100,7 @@ export function FacultyStaffLoginForm({ isSubmitting, onSubmit }: LoginFormProps
       </div>
 
       <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
-        Sign in as Faculty / Staff
+        Sign in as Faculty / HOD
       </Button>
 
       <p className="text-center text-xs text-text-secondary">

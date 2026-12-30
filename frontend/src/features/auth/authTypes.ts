@@ -9,7 +9,6 @@ export type LoginPortalType =
   | 'student'
   | 'faculty_staff'
   | 'technician'
-  | 'hod'
   | 'system_admin'
   | 'principal';
 

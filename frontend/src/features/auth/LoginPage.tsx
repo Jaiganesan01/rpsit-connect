@@ -12,7 +12,6 @@ import {
 import { AuthLayout } from './AuthLayout';
 import { AuthStateBanner } from './AuthStateBanner';
 import type { AuthBannerCode, LoginPortalType, LoginRequest } from './authTypes';
-import { DepartmentHeadLoginForm } from './DepartmentHeadLoginForm';
 import { FacultyStaffLoginForm } from './FacultyStaffLoginForm';
 import { MfaVerificationPanel } from './MfaVerificationPanel';
 import { StudentLoginForm } from './StudentLoginForm';
@@ -27,9 +26,10 @@ export function LoginPage() {
   const requestedPortal = params.get('portal');
   const reason = params.get('reason');
 
-  const [portalType, setPortalType] = useState<LoginPortalType>(() =>
-    isValidLoginPortalType(requestedPortal) ? requestedPortal : 'student',
-  );
+  const [portalType, setPortalType] = useState<LoginPortalType>(() => {
+    if (requestedPortal === 'hod') return 'faculty_staff';
+    return isValidLoginPortalType(requestedPortal) ? requestedPortal : 'student';
+  });
   const [bannerCode, setBannerCode] = useState<AuthBannerCode | undefined>(() => {
     if (reason === 'session_expired') return 'session_expired';
     if (reason === 'unauthorized') return 'unauthorized_role';
@@ -39,7 +39,9 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (isValidLoginPortalType(requestedPortal)) {
+    if (requestedPortal === 'hod') {
+      setPortalType('faculty_staff');
+    } else if (isValidLoginPortalType(requestedPortal)) {
       setPortalType(requestedPortal);
     }
   }, [requestedPortal]);
@@ -186,13 +188,6 @@ export function LoginPage() {
 
             {portalType === 'technician' && (
               <TechnicianLoginForm
-                isSubmitting={isSubmitting}
-                onSubmit={(payload) => void handleLoginSubmit(payload)}
-              />
-            )}
-
-            {portalType === 'hod' && (
-              <DepartmentHeadLoginForm
                 isSubmitting={isSubmitting}
                 onSubmit={(payload) => void handleLoginSubmit(payload)}
               />

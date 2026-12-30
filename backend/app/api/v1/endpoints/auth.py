@@ -267,7 +267,12 @@ def login(
                         request_id=req_id,
                     )
 
-    if user is None or (staff_id and user.institutional_id and user.institutional_id.lower() != staff_id.lower()):
+    if user is None or (
+        staff_id
+        and staff_id.lower() != user.email.lower()
+        and user.institutional_id
+        and user.institutional_id.lower() != staff_id.lower()
+    ):
         record_audit_log(
             db,
             action="auth.login.failed",

@@ -28,9 +28,8 @@ export function DepartmentHeadLoginForm({ isSubmitting, onSubmit }: LoginFormPro
     if (Object.keys(nextErrors).length > 0) return;
 
     onSubmit({
-      portal_hint: 'hod',
+      portal_hint: 'faculty_staff',
       identifier: trimmed,
-      staff_id: trimmed,
       password,
     });
   };
@@ -79,7 +78,7 @@ export function DepartmentHeadLoginForm({ isSubmitting, onSubmit }: LoginFormPro
           href={AUTH_ROUTES.forgotPassword}
           onClick={(e) => {
             e.preventDefault();
-            navigate(`${AUTH_ROUTES.forgotPassword}?portal=hod`);
+            navigate(`${AUTH_ROUTES.forgotPassword}?portal=faculty_staff`);
           }}
           className="text-xs font-medium text-primary hover:underline"
         >

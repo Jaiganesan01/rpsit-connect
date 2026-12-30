@@ -18,7 +18,7 @@ export function TechnicianLoginForm({ isSubmitting, onSubmit }: LoginFormProps) 
     const nextErrors: typeof errors = {};
 
     if (!trimmed) {
-      nextErrors.identifier = 'Enter your Staff ID or username.';
+      nextErrors.identifier = 'Enter your Staff ID or email.';
     }
     if (!password) {
       nextErrors.password = 'Enter your password.';
@@ -30,7 +30,6 @@ export function TechnicianLoginForm({ isSubmitting, onSubmit }: LoginFormProps) 
     onSubmit({
       portal_hint: 'technician',
       identifier: trimmed,
-      staff_id: trimmed,
       password,
     });
   };
@@ -40,15 +39,15 @@ export function TechnicianLoginForm({ isSubmitting, onSubmit }: LoginFormProps) 
       <div className="flex items-start gap-2 rounded-md border border-border bg-surface-subtle p-3 text-xs text-text-secondary">
         <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          Technician accounts are created or invited by authorized administrators. Sign in to view tickets assigned to your queue.
+          For campus staff, cleaners, drivers, and maintenance technicians. Sign in with your Staff ID or email.
         </p>
       </div>
 
       <Input
-        label="Staff ID or Username"
+        label="Staff ID or Email"
         name="identifier"
         autoComplete="username"
-        placeholder="Enter your Staff ID or username"
+        placeholder="Enter your Staff ID or email"
         value={identifier}
         disabled={isSubmitting}
         onChange={(e) => {
@@ -98,7 +97,7 @@ export function TechnicianLoginForm({ isSubmitting, onSubmit }: LoginFormProps) 
       </div>
 
       <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
-        Sign in as Technician
+        Sign in as Staff / Technician
       </Button>
     </form>
   );

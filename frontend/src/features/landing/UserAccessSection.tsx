@@ -1,6 +1,5 @@
 import {
   Briefcase,
-  Building,
   GraduationCap,
   Landmark,
   Settings,
@@ -23,22 +22,16 @@ const USER_GROUPS: readonly UserGroupInfo[] = [
     icon: GraduationCap,
   },
   {
-    title: 'Faculty & Staff',
+    title: 'Faculty & HOD',
     description:
-      'Log classroom, lab, and workplace maintenance requests alongside everyday campus concerns with transparent tracking.',
+      'Teaching faculty and Heads of Department log classroom and lab issues, oversee departmental complaints, and review team progress.',
     icon: Briefcase,
   },
   {
-    title: 'Technicians',
+    title: 'Staff & Technicians',
     description:
-      'View assigned work queues, record progress notes, upload resolution evidence, and close assigned tasks responsibly.',
+      'Campus staff, cleaners, drivers, and technicians view assigned work queues, post progress updates, and resolve tasks.',
     icon: Wrench,
-  },
-  {
-    title: 'Department Heads',
-    description:
-      'Oversee incoming departmental complaints, coordinate assignments, handle escalations, and review team progress.',
-    icon: Building,
   },
   {
     title: 'Administrators',

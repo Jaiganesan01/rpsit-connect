@@ -69,7 +69,7 @@ export function FacultyPortalShell({ activeNavId, children }: FacultyPortalShell
       }
       profileSlot={
         <UserProfileMenu
-          name={user?.full_name ?? 'Faculty / Staff'}
+          name={user?.full_name ?? 'Faculty'}
           email={user?.email}
           role="faculty_staff"
           onProfile={() => navigate(FACULTY_ROUTE_PATHS.profile)}
