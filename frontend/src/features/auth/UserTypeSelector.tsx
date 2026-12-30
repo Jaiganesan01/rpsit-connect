@@ -18,7 +18,7 @@ export function UserTypeSelector({ value, onChange, disabled }: UserTypeSelector
     <fieldset disabled={disabled} className="space-y-2">
       <legend className="type-label text-text-primary">Select your portal</legend>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="flex flex-wrap justify-center gap-2">
         {LOGIN_PORTAL_TYPES.map((portal) => {
           const Icon = portal.icon;
           const isSelected = portal.id === value;
@@ -27,7 +27,7 @@ export function UserTypeSelector({ value, onChange, disabled }: UserTypeSelector
             <label
               key={portal.id}
               className={cn(
-                'relative flex min-h-[44px] items-center gap-2 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors select-none',
+                'relative flex min-h-[44px] w-[calc(50%-0.25rem)] sm:w-[calc(33.333%-0.375rem)] items-center justify-center gap-2 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors select-none',
                 disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
                 isSelected
                   ? 'border-primary bg-primary-subtle text-info-text'

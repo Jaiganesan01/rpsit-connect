@@ -349,9 +349,9 @@ def login(
     ctx = build_auth_context(db, user, session_row.id)
     portal_allowed_roles: dict[str, set[str]] = {
         "student": {"student"},
-        "faculty_staff": {"faculty_staff"},
-        "technician": {"technician"},
-        "hod": {"hod", "facility_manager"},
+        "faculty_staff": {"faculty_staff", "hod"},
+        "technician": {"technician", "facility_manager"},
+        "hod": {"faculty_staff", "hod"},
         "system_admin": {"system_admin"},
         "principal": {"principal"},
     }
@@ -362,7 +362,7 @@ def login(
             raise AppError(
                 status_code=403,
                 code="PORTAL_MISMATCH",
-                message="Please select your assigned portal tab (Student, Faculty/Staff, Technician, HOD, Admin, or Principal) to sign in.",
+                message="Please select your assigned portal tab (Student, Faculty & HOD, Staff & Tech, Admin, or Principal) to sign in.",
             )
 
     access_token = create_access_token(user.id, session_row.id, ctx.primary_role)
