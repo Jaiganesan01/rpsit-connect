@@ -90,7 +90,7 @@ def can_access_ticket(ctx: AuthenticatedContext, ticket: Ticket) -> bool:
         return True
     if (
         ctx.has_permission("tickets:read:assigned")
-        and ticket.status == "pending_assignment"
+        and ticket.status in {"pending_assignment", "assigned"}
         and ticket.department_id in ctx.department_ids
     ):
         return True

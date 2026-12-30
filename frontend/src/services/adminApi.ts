@@ -107,7 +107,12 @@ export const adminApi = {
 
   transitionTicket(
     ticketId: string,
-    payload: { to_status: TicketStatus; reason?: string; expected_version: number },
+    payload: {
+      to_status: TicketStatus;
+      reason?: string;
+      resolution_notes?: string;
+      expected_version: number;
+    },
   ) {
     return apiRequest<AdminTicketRow>(`/tickets/${encodeURIComponent(ticketId)}/transition`, {
       method: 'POST',

@@ -171,8 +171,8 @@ export function TechnicianTicketDetailPage({ ticketId }: TechnicianTicketDetailP
       setEvidenceDescription('');
       setResolutionNotes('');
       addToast({
-        title: 'Ticket marked Work Solved',
-        description: 'Awaiting reporter verification and closing confirmation.',
+        title: 'Issue resolved and completed',
+        description: 'Reporter has been notified for verification and closing.',
         variant: 'success',
       });
       setReloadKey((k) => k + 1);

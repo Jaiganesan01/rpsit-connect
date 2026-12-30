@@ -749,8 +749,9 @@ def transition_ticket(
         "verified_closed": "ticket_closed",
     }
     status_label_map = {
+        "assigned": "Started very soon",
         "in_progress": "Work Ongoing",
-        "resolved": "Work Solved",
+        "resolved": "Issue resolved and completed",
         "verified_closed": "Closed",
         "reopened": "Reopened",
         "rejected": "Rejected",

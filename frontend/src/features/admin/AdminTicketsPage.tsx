@@ -25,6 +25,7 @@ import { formatDateTime } from '@/features/portal-student/studentConfig';
 import { getSlaBadgeMeta } from '@/features/portal-technician/technicianConfig';
 import { ApiError } from '@/services/apiClient';
 import { adminApi } from '@/services/adminApi';
+import { technicianApi } from '@/services/technicianApi';
 import type { PaginationMeta, TicketPriority, TicketStatus } from '@/types/domain';
 import { AdminPortalShell } from './AdminPortalShell';
 import type { AdminTicketRow, DepartmentAdminRecord } from './adminTypes';
@@ -63,6 +64,7 @@ export function AdminTicketsPage() {
   const [selected, setSelected] = useState<AdminTicketRow | null>(null);
   const [editPriority, setEditPriority] = useState<TicketPriority>('medium');
   const [editDeptId, setEditDeptId] = useState('');
+  const [replyText, setReplyText] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [isActionBusy, setIsActionBusy] = useState(false);
 
@@ -123,6 +125,7 @@ export function AdminTicketsPage() {
     setSelected(row);
     setEditPriority(row.priority);
     setEditDeptId(row.department_id);
+    setReplyText('');
     setRejectReason('');
   };
 
@@ -294,9 +297,9 @@ export function AdminTicketsPage() {
               { value: 'all', label: 'All statuses' },
               { value: 'submitted', label: 'Submitted' },
               { value: 'pending_assignment', label: 'Pending' },
-              { value: 'assigned', label: 'Assigned' },
+              { value: 'assigned', label: 'Started very soon' },
               { value: 'in_progress', label: 'Work Ongoing' },
-              { value: 'resolved', label: 'Work Solved' },
+              { value: 'resolved', label: 'Issue resolved and completed' },
               { value: 'verified_closed', label: 'Closed' },
               { value: 'reopened', label: 'Reopened' },
               { value: 'rejected', label: 'Rejected' },
@@ -394,10 +397,127 @@ export function AdminTicketsPage() {
               </div>
             </form>
 
+            {(selected.status === 'pending_assignment' || selected.status === 'assigned' || selected.status === 'in_progress') && (
+              <div className="space-y-3 rounded-md border border-border bg-surface-subtle p-3">
+                <p className="text-xs font-semibold text-text-primary">Quick Status Actions</p>
+                <div className="flex flex-wrap gap-2">
+                  {(selected.status === 'pending_assignment' || selected.status === 'assigned') && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      isLoading={isActionBusy}
+                      onClick={() => {
+                        setIsActionBusy(true);
+                        void adminApi
+                          .transitionTicket(selected.id, {
+                            to_status: 'in_progress',
+                            reason: 'Work started very soon — team is addressing this issue.',
+                            expected_version: selected.version,
+                          })
+                          .then(() => {
+                            addToast({
+                              title: 'Updated to Work Ongoing',
+                              description: 'Reporter has been notified.',
+                              variant: 'success',
+                            });
+                            setSelected(null);
+                            setReloadKey((k) => k + 1);
+                          })
+                          .catch((err) => {
+                            addToast({
+                              title: 'Status update failed',
+                              description: err instanceof ApiError ? err.message : 'Please try again.',
+                              variant: 'error',
+                            });
+                          })
+                          .finally(() => setIsActionBusy(false));
+                      }}
+                    >
+                      Mark Work Ongoing
+                    </Button>
+                  )}
+                  {selected.status === 'in_progress' && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      isLoading={isActionBusy}
+                      onClick={() => {
+                        setIsActionBusy(true);
+                        void adminApi
+                          .transitionTicket(selected.id, {
+                            to_status: 'resolved',
+                            resolution_notes: replyText.trim() || 'Issue resolved and completed.',
+                            expected_version: selected.version,
+                          })
+                          .then(() => {
+                            addToast({
+                              title: 'Issue resolved and completed',
+                              description: 'Reporter has been notified.',
+                              variant: 'success',
+                            });
+                            setSelected(null);
+                            setReloadKey((k) => k + 1);
+                          })
+                          .catch((err) => {
+                            addToast({
+                              title: 'Status update failed',
+                              description: err instanceof ApiError ? err.message : 'Please try again.',
+                              variant: 'error',
+                            });
+                          })
+                          .finally(() => setIsActionBusy(false));
+                      }}
+                    >
+                      Issue resolved and completed
+                    </Button>
+                  )}
+                </div>
+                <Textarea
+                  label="Reply to Reporter (Visible to student/staff who raised this ticket)"
+                  placeholder="Write a quick update or reply (e.g., Plumber is on the way, will start in 10 mins)..."
+                  value={replyText}
+                  disabled={isActionBusy}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  rows={2}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isActionBusy || !replyText.trim()}
+                  onClick={() => {
+                    setIsActionBusy(true);
+                    void technicianApi
+                      .addWorkNote(selected.id, {
+                        body: replyText.trim(),
+                        is_internal: false,
+                      })
+                      .then(() => {
+                        addToast({
+                          title: 'Reply sent to reporter',
+                          description: 'The reporter can now view your update on their ticket.',
+                          variant: 'success',
+                        });
+                        setReplyText('');
+                      })
+                      .catch((err) => {
+                        addToast({
+                          title: 'Could not send reply',
+                          description: err instanceof ApiError ? err.message : 'Please try again.',
+                          variant: 'error',
+                        });
+                      })
+                      .finally(() => setIsActionBusy(false));
+                  }}
+                >
+                  Send Reply
+                </Button>
+              </div>
+            )}
+
             {selected.status === 'resolved' && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-success-border bg-success-subtle/60 p-3">
                 <p className="text-xs font-medium text-success-text">
-                  This ticket is marked Work Solved. Confirm to close it.
+                  This ticket is marked Issue resolved and completed. Confirm to close it.
                 </p>
                 <Button
                   variant="primary"

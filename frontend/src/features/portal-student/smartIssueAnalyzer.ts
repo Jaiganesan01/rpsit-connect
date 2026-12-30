@@ -15,12 +15,14 @@ export interface SmartIssueAnalysis {
 const DEPT_RULES: Array<{
   deptCode: string;
   catCode: string;
+  coreTitle: string;
   priority: TicketPriority;
   keywords: RegExp;
 }> = [
   {
     deptCode: 'ELECTRICAL',
     catCode: 'ELEC_POWER',
+    coreTitle: 'Electrical Hazard / Power Outage',
     priority: 'critical',
     keywords:
       /\b(spark|sparks|sparking|short\s*circuit|electric\s*shock|fire|smoke|live\s*wire|power\s*outage|no\s*power|current\s*illai|current\s*illa|blackout|mcb|trip)\b|மின்சார|தீ|புகை/i,
@@ -28,27 +30,31 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'WATER_SANITATION',
     catCode: 'WATER_DRINKING',
-    priority: 'high',
+    coreTitle: 'Drinking Water Issue',
+    priority: 'medium',
     keywords:
       /\b(drinking\s*water|ro\s*water|water\s*cooler|dispenser|kudineer)\b|குடிநீர்/i,
   },
   {
     deptCode: 'WATER_SANITATION',
     catCode: 'WATER_PLUMBING',
-    priority: 'high',
+    coreTitle: 'Water Leakage / Plumbing Issue',
+    priority: 'medium',
     keywords:
       /\b(water\s*leak|water\s*leakage|leakage|leaking|tap|pipe|flush|toilet|washroom|restroom|bathroom|sanitation|water|thanni)\b|தண்ணீர்|கழிப்பறை/i,
   },
   {
     deptCode: 'IT_NETWORK',
     catCode: 'IT_WIFI',
-    priority: 'high',
+    coreTitle: 'Wi-Fi / Internet Connectivity Issue',
+    priority: 'medium',
     keywords:
       /\b(wifi|wi-fi|internet|network|lan|router|ethernet|slow\s*net|no\s*signal|connectivity|net\s*illa|net\s*slow)\b/i,
   },
   {
     deptCode: 'IT_NETWORK',
     catCode: 'IT_HARDWARE',
+    coreTitle: 'Computer / Hardware Issue',
     priority: 'medium',
     keywords:
       /\b(computer|pc|laptop|keyboard|mouse|monitor|cpu|printer|hardware|system\s*\d*|lab\s*pc|desktop)\b/i,
@@ -56,6 +62,7 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'IT_NETWORK',
     catCode: 'IT_PROJECTOR',
+    coreTitle: 'Projector / AV Issue',
     priority: 'medium',
     keywords:
       /\b(projector|smart\s*board|hdmi|speaker|audio|mic|microphone|av)\b/i,
@@ -63,6 +70,7 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'ELECTRICAL',
     catCode: 'ELEC_FANS_LIGHTS',
+    coreTitle: 'Fan / Light / AC Issue',
     priority: 'medium',
     keywords:
       /\b(fan|light|tube\s*light|bulb|ac|air\s*conditioner|cooling)\b|மின்விசிறி|விளக்கு/i,
@@ -70,12 +78,14 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'ELECTRICAL',
     catCode: 'ELEC_SOCKETS',
-    priority: 'high',
+    coreTitle: 'Switch / Socket Issue',
+    priority: 'medium',
     keywords: /\b(switch|socket|plug|plug\s*point|wire|wiring|charger\s*point)\b/i,
   },
   {
     deptCode: 'HOUSEKEEPING',
     catCode: 'HK_CLASSROOM',
+    coreTitle: 'Cleaning / Housekeeping Request',
     priority: 'low',
     keywords:
       /\b(clean|cleaning|dirty|dust|garbage|waste|trash|sweep|mop|smell|bad\s*odor|spill)\b|சுத்தம்/i,
@@ -83,6 +93,7 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'CLASSROOM_MAINT',
     catCode: 'CLASS_FURNITURE',
+    coreTitle: 'Classroom Furniture / Door Repair',
     priority: 'low',
     keywords:
       /\b(desk|bench|chair|table|podium|board|blackboard|whiteboard|door|window|lock|hinge|broken\s*chair)\b/i,
@@ -90,6 +101,7 @@ const DEPT_RULES: Array<{
   {
     deptCode: 'CIVIL_INFRA',
     catCode: 'CIVIL_WALL',
+    coreTitle: 'Wall / Ceiling / Drainage Issue',
     priority: 'medium',
     keywords:
       /\b(wall|ceiling|roof|seepage|crack|floor|tile|plaster|stair|drain|drainage)\b/i,
@@ -121,20 +133,36 @@ export function extractLocationFromText(text: string): string {
 }
 
 export function detectPriorityFromText(text: string, defaultPriority: TicketPriority): TicketPriority {
+  const lower = text.toLowerCase();
+
+  // Critical: safety hazards, emergencies, fire/shock/flooding, or extreme panic sentiment
   if (
-    /\b(spark|short\s*circuit|electric\s*shock|fire|smoke|emergency|urgent|immediately|critical|blackout|no\s*power|collapsed)\b/i.test(
-      text,
+    /\b(spark|sparking|short\s*circuit|electric\s*shock|shock|fire|smoke|live\s*wire|emergency|danger|dangerous|collapsed|flooding|flood|trapped|injury|injured|burning|blast|life\s*risk)\b|தீ|புகை|ஆபத்து|அவசரம்/i.test(
+      lower,
     )
   ) {
     return 'critical';
   }
-  if (
-    /\b(leak|leakage|flood|no\s*water|wifi\s*down|network\s*down|not\s*working\s*at\s*all|major)\b/i.test(
-      text,
-    )
-  ) {
+
+  // High: strong urgent emotion/frustration, repeated/prolonged issue, or complete outage affecting exams/classes
+  const hasHighSentimentOrUrgency =
+    /\b(urgent|urgently|immediately|asap|right\s*now|very\s*bad|worst|terrible|horrible|frustrated|angry|annoying|unbearable|pathetically|please\s*fix\s*fast|help\s*immediately|exam|exams|since\s*yesterday|last\s*week|\d+\s*days|still\s*not\s*fixed|not\s*resolved|no\s*water\s*at\s*all|no\s*power|blackout|complete\s*outage|wifi\s*down|network\s*down|romba\s*worst|romba\s*kashtam|romba\s*nerama|udane|avasarama)\b|உடனே|ரொம்ப\s*மோசம்/i.test(
+      lower,
+    ) ||
+    (text.match(/!/g)?.length ?? 0) >= 2;
+  if (hasHighSentimentOrUrgency) {
     return 'high';
   }
+
+  // Low: minor, cosmetic, routine, polite/no-rush requests
+  if (
+    /\b(minor|small|little|bit|slight|slightly|whenever\s*free|when\s*free|no\s*rush|not\s*urgent|routine|later|casual|dusty|tiny\s*crack|slightly\s*loose|konjam)\b|சின்ன|கொஞ்சம்/i.test(
+      lower,
+    )
+  ) {
+    return 'low';
+  }
+
   return defaultPriority;
 }
 
@@ -166,15 +194,12 @@ export function analyzeIssueInput(params: {
   const basePriority: TicketPriority = matchedRule?.priority ?? 'medium';
   const priority = detectPriorityFromText(combined, basePriority);
 
-  const rawSummary = text.replace(/\s+/g, ' ').trim();
-  const conciseTitle =
-    rawSummary.length > 0
-      ? rawSummary.length > 72
-        ? `${rawSummary.slice(0, 69).trimEnd()}...`
-        : rawSummary
-      : cat?.name
-        ? `${cat.name} Issue${extractedLoc ? ` — ${extractedLoc}` : ''}`
-        : 'Campus Maintenance Issue';
+  // Concise core-issue title (NEVER dump the entire complaint description into the title)
+  const shortLoc = extractedLoc ? extractedLoc.split(',')[0].trim() : '';
+  const coreBase =
+    matchedRule?.coreTitle ||
+    (cat?.name ? `${cat.name} Issue` : 'Campus Maintenance Issue');
+  const conciseTitle = shortLoc ? `${coreBase} — ${shortLoc}` : coreBase;
 
   return {
     title: conciseTitle,

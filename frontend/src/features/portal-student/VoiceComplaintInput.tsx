@@ -262,6 +262,60 @@ export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintIn
       recorderRef.current = recorder;
       recorder.start(500);
       startWaveformMonitor(stream);
+
+      // Run free browser SpeechRecognition in parallel so the recorder converts speech to text automatically
+      const win = window as unknown as {
+        SpeechRecognition?: new () => {
+          lang: string;
+          continuous: boolean;
+          interimResults: boolean;
+          onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+          onerror: (() => void) | null;
+          onend: (() => void) | null;
+          start: () => void;
+          stop: () => void;
+        };
+        webkitSpeechRecognition?: new () => {
+          lang: string;
+          continuous: boolean;
+          interimResults: boolean;
+          onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+          onerror: (() => void) | null;
+          onend: (() => void) | null;
+          start: () => void;
+          stop: () => void;
+        };
+      };
+      const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = languageMode === 'ta' ? 'ta-IN' : 'en-IN';
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = (event) => {
+            const parts: string[] = [];
+            for (let i = 0; i < event.results.length; i += 1) {
+              const item = event.results[i]?.[0]?.transcript;
+              if (item) parts.push(item.trim());
+            }
+            const spoken = parts.join(' ').trim();
+            if (spoken) {
+              setEditedTranscript(spoken);
+              onApplyDraft({
+                transcript: spoken,
+                language: languageMode === 'ta' ? 'ta' : languageMode === 'tanglish' ? 'tanglish' : 'en',
+              });
+            }
+          };
+          rec.onerror = () => undefined;
+          speechRecRef.current = rec;
+          setIsDictating(true);
+          rec.start();
+        } catch {
+          // Non-fatal; audio recording still succeeds
+        }
+      }
       timerRef.current = window.setInterval(() => {
         if (recorderRef.current?.state === 'recording') {
           durationRef.current += 1;
@@ -370,6 +424,15 @@ export function VoiceComplaintInput({ onApplyDraft, disabled }: VoiceComplaintIn
   };
 
   const handleStopRecording = () => {
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      speechRecRef.current = null;
+      setIsDictating(false);
+    }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       recorderRef.current.stop();
     }
