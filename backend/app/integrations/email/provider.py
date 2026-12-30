@@ -240,10 +240,85 @@ class ResendEmailProvider:
             return EmailDeliveryResult(status="failed", provider="resend", error=str(exc)[:300])
 
 
+class GoogleAppsScriptEmailProvider:
+    """HTTPS email relay via user's own Google Apps Script Web App (free, no SMTP ports needed)."""
+
+    def __init__(
+        self,
+        *,
+        webhook_url: str,
+        webhook_secret: str = "",
+        from_name: str = "RPSIT CONNECT",
+    ) -> None:
+        self.webhook_url = webhook_url.strip()
+        self.webhook_secret = webhook_secret.strip()
+        self.from_name = from_name
+
+    def send(
+        self,
+        *,
+        to_email: str,
+        subject: str,
+        body: str,
+        html_body: str | None = None,
+    ) -> EmailDeliveryResult:
+        if not self.webhook_url:
+            return EmailDeliveryResult(
+                status="failed",
+                provider="apps_script",
+                error="EMAIL_WEBHOOK_URL is required for Google Apps Script.",
+            )
+        if not self.webhook_url.startswith("https://script.google.com/"):
+            return EmailDeliveryResult(
+                status="failed",
+                provider="apps_script",
+                error="EMAIL_WEBHOOK_URL must be a valid https://script.google.com/ Web App URL.",
+            )
+        try:
+            resp = httpx.post(
+                self.webhook_url,
+                json={
+                    "secret": self.webhook_secret,
+                    "to": to_email,
+                    "subject": subject,
+                    "body": body,
+                    "htmlBody": html_body or "",
+                    "fromName": self.from_name,
+                },
+                follow_redirects=True,
+                timeout=20.0,
+            )
+            if 200 <= resp.status_code < 300:
+                try:
+                    data = resp.json()
+                    if isinstance(data, dict) and data.get("ok") is False:
+                        return EmailDeliveryResult(
+                            status="failed",
+                            provider="apps_script",
+                            error=str(data.get("error") or "Apps Script rejected the email request.")[:300],
+                        )
+                except ValueError:
+                    pass
+                return EmailDeliveryResult(status="sent", provider="apps_script")
+            return EmailDeliveryResult(
+                status="failed",
+                provider="apps_script",
+                error=f"Apps Script HTTP {resp.status_code}: {resp.text[:200]}",
+            )
+        except Exception as exc:
+            return EmailDeliveryResult(status="failed", provider="apps_script", error=str(exc)[:300])
+
+
 def get_email_provider() -> EmailProvider:
     settings = get_settings()
     if not settings.email_enabled:
         return DisabledEmailProvider()
+    if settings.email_provider == "apps_script":
+        return GoogleAppsScriptEmailProvider(
+            webhook_url=settings.email_webhook_url,
+            webhook_secret=settings.email_webhook_secret or settings.email_api_key,
+            from_name=settings.email_from_name,
+        )
     if settings.email_provider == "brevo":
         return BrevoEmailProvider(
             api_key=settings.email_api_key,
